@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF9F7">
+<title>IP 갱신 D-Day 체커 — 특허·상표·디자인 갱신·연차료 일정 확인</title>
+<meta name="description" content="특허·상표·디자인의 등록일이나 직전 납부일을 넣으면 일반적인 참고 주기로 다음 갱신·연차료 확인 예상 시점과 D-Day를 계산하는 무료 도구. 최대 10건 리스트와 CSV 내보내기. 입력 내용은 브라우저에만 저장됩니다. 참고용 추정치이며 법률 자문이나 공식 등록원부가 아닙니다.">
+
+<!-- Open Graph / Twitter — 배포 후 og:url·og:image·twitter:image는 실제 도메인의 절대 URL로 바꿔 주세요 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IP 갱신 D-Day 체커">
+<meta property="og:title" content="IP 갱신 D-Day 체커 — 특허·상표·디자인 갱신·연차료 일정 확인">
+<meta property="og:description" content="등록일이나 직전 납부일을 넣으면 다음 갱신·연차료 확인 예상 시점과 D-Day를 바로 계산합니다. 브라우저에서만 동작하는 무료 도구.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://jokerandjun-cloud.github.io/ip-renewal-checker/">
+<meta property="og:image" content="https://jokerandjun-cloud.github.io/ip-renewal-checker/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="IP 갱신 D-Day 체커 — IP &amp; Trademark Renewal Quick-Checker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IP 갱신 D-Day 체커 — 특허·상표·디자인 갱신·연차료 일정 확인">
+<meta name="twitter:description" content="Check the next renewal or annuity date and D-Day for patents, trademarks and designs — a quick reference estimate in your browser.">
+<meta name="twitter:image" content="https://jokerandjun-cloud.github.io/ip-renewal-checker/og-image.png">
+<meta name="twitter:image:alt" content="IP Renewal D-Day Checker preview">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='700' font-size='28' letter-spacing='-1.5' fill='%23FAF9F7'%3EJS%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='700' font-size='28' letter-spacing='-1.5' fill='%23FAF9F7'%3EJS%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#FAF9F7; --surface:#FFFFFF; --surface-2:#F4F3EF; --surface-3:#FBFAF8;
+  --ink:#18181B; --ink-2:#3F3F46; --muted:#71717A; --faint:#A1A1AA;
+  --line:#E5E4DF; --line-strong:#D4D3CD;
+  --accent:#18181B; --accent-hover:#2B2B30; --accent-ink:#FFFFFF;
+  --amber:#8A5310; --amber-bg:#FBF5E9; --amber-line:#EAD9B8;
+  --green:#2F7A4F; --green-bg:#F0F6F1; --green-line:#CFE0D3;
+  --red:#B42318; --red-bg:#FDF2F0; --red-line:#F2C9C3;
+  --radius:12px; --shadow:0 1px 2px rgba(24,24,27,.03);
+  --font:-apple-system,BlinkMacSystemFont,"Inter","Pretendard","Pretendard Variable","Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans","DejaVu Sans",sans-serif;
+}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:14.5px;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+input[type="number"],input[type="date"]{font-variant-numeric:tabular-nums}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(250,249,247,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{flex:none;width:28px;height:28px;border-radius:7px;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-txt strong{font-size:14.5px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+.brand-txt small{font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 9px;border-radius:6px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);white-space:nowrap;line-height:1.25;transition:background .12s,color .12s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg-full{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.seg-full.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg-full button{padding:8px 6px;font-size:12.5px;letter-spacing:0;text-align:center}
+.seg-kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.seg-kind button{padding:8px 6px;font-size:12px;letter-spacing:0;text-align:center;white-space:normal;line-height:1.25}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;font-weight:600;font-size:13px;padding:8px 14px;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.btn:active{transform:translateY(.5px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-soft{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.btn-soft:hover{border-color:var(--ink)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn-block{width:100%;padding:10px 14px;font-size:13.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- hero ---------- */
+.hero{max-width:1120px;margin:0 auto;padding:38px 20px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap}
+.hero-txt{flex:1 1 420px;min-width:0}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--muted);margin-bottom:10px}
+.hero h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.035em;line-height:1.14;font-weight:700;margin-bottom:10px;word-break:keep-all}
+.hero p{font-size:13.5px;color:var(--muted);max-width:640px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.hero-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);padding:0 2px}
+.saved .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.saved.pulse .dot{animation:dotpulse .6s ease}
+.saved-note{opacity:.75}
+@keyframes dotpulse{0%{transform:scale(.4);opacity:.3}100%{transform:scale(1);opacity:1}}
+
+/* ---------- layout ---------- */
+.layout{max-width:1120px;margin:0 auto;padding:16px 20px 4px;display:grid;gap:18px;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.lower{max-width:1120px;margin:0 auto;padding:14px 20px 30px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.sec-head{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head-l{display:flex;align-items:center;gap:9px;min-width:0}
+.sec-head h2{line-height:1.3;font-size:14.5px;letter-spacing:-.015em;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-head-r{margin-left:auto}
+.step{flex:none;width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.sec-hint{font-size:12px;color:var(--muted);line-height:1.55;margin:-6px 0 12px;word-break:keep-all;overflow-wrap:break-word}
+.list-count{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:2px 8px;line-height:1.4}
+
+/* ---------- form ---------- */
+.form-grid{display:flex;flex-direction:column;gap:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>label,.lbl{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:-.005em}
+.hint{font-size:11px;color:var(--muted);line-height:1.45;word-break:keep-all;overflow-wrap:break-word}
+.input{width:100%;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.4;transition:border-color .12s,box-shadow .12s}
+.input:hover{border-color:#BFBEB7}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(24,24,27,.08)}
+.input::placeholder{color:var(--faint)}
+input[type="date"].input{min-height:38px;appearance:none;-webkit-appearance:none}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.06em;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);white-space:nowrap;line-height:1.35;font-variant-numeric:tabular-nums}
+.chip-overdue{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.chip-soon{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+.chip-ok{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
+.chip-mute{background:var(--surface-2);border-color:var(--line);color:var(--muted)}
+
+/* ---------- list ---------- */
+.empty-items{border:1px dashed var(--line-strong);border-radius:9px;padding:18px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+.litem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:9px 10px 9px 12px;background:var(--surface-3);min-width:0}
+.litem+.litem{margin-top:8px}
+.litem-btn{flex:1;min-width:0;border:0;background:transparent;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;border-radius:6px}
+.litem-btn:hover .litem-title{text-decoration:underline;text-underline-offset:2px}
+.litem-title{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+.litem-meta{font-size:11.5px;color:var(--muted);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;display:block;font-variant-numeric:tabular-nums}
+.litem-r{display:flex;align-items:center;gap:8px;flex:none}
+.litem-d{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:50px;text-align:right;letter-spacing:-.01em}
+.icon-btn{flex:none;width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--faint);display:grid;place-items:center;font-size:17px;line-height:1;font-weight:400}
+.icon-btn:hover{color:var(--red);border-color:var(--red-line);background:var(--red-bg)}
+
+/* ---------- result card ---------- */
+.result-card{padding:0;overflow:hidden}
+@media (min-width:981px){.result-stick{position:sticky;top:62px}}
+.res-top{padding:20px 20px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.res-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.res-top .lbl{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em}
+.res-dday{font-size:clamp(38px,5.4vw,50px);font-weight:700;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;margin-top:8px;color:var(--ink);white-space:nowrap}
+.res-dueline{font-size:13px;color:var(--ink-2);margin-top:5px;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.res-sub{font-size:12px;color:var(--muted);margin-top:4px;word-break:keep-all;overflow-wrap:break-word}
+.res-body{padding:14px 20px 18px}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;font-size:13px;color:var(--ink-2);border-bottom:1px solid #F0EFEA}
+.res-row span{flex:none;color:var(--muted);font-size:12px}
+.res-row b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;word-break:keep-all;overflow-wrap:anywhere}
+.res-row:last-of-type{border-bottom:0}
+.res-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.stat{background:var(--surface-3);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+.stat label{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.stat .val{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px;word-break:keep-all}
+.stat.warn .val{color:var(--red)}
+.stat.hot .val{color:var(--amber)}
+.nearest{margin-top:12px;background:var(--surface-3);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.nearest b{font-variant-numeric:tabular-nums}
+.nearest small{display:block;color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:.04em;margin-bottom:2px}
+.rule-note{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.ref-label{margin-top:10px;background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.empty-hint{margin-top:12px;background:var(--surface-3);border:1px dashed var(--line-strong);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+
+/* ---------- reference table ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:9px}
+table.ref{width:100%;min-width:660px;border-collapse:collapse;font-size:12px}
+table.ref th{background:var(--surface-2);text-align:left;padding:8px 10px;font-size:11px;color:var(--ink-2);font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ref td{padding:8px 10px;border-bottom:1px solid #F0EFEA;vertical-align:top;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;color:var(--ink-2)}
+table.ref tr:last-child td{border-bottom:0}
+table.ref tr.grp-end td{border-bottom:1px solid var(--line)}
+.ref-country{font-weight:700;color:var(--ink)!important;white-space:nowrap}
+.ref-type{white-space:nowrap;font-weight:600}
+.ref-cycle{min-width:230px}
+.ref-reg{white-space:nowrap;color:var(--muted)!important}
+
+/* ---------- cross-sell / footer / toast / mobile bar ---------- */
+.crosssell{border-top:1px solid var(--line);padding:18px 0 2px;text-align:center;font-size:12px;letter-spacing:.005em;word-break:keep-all;overflow-wrap:break-word}
+.crosssell a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px;transition:color .12s,border-color .12s}
+.crosssell a:hover{color:var(--ink);border-color:var(--line-strong)}
+.foot{padding:10px 4px 6px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+.foot-disc{color:var(--ink-2)}
+.foot-ver{opacity:.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:9px 15px;border-radius:8px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:90;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-bar{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(250,249,247,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom));align-items:center;gap:10px;justify-content:space-between}
+  .mb-l{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .mb-l span{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+  .mb-l b{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb-r{display:flex;gap:6px;flex:none}
+  body{padding-bottom:76px}
+  .toast{bottom:88px}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 14px}
+  .brand-txt small{display:none}
+  .brand-mark{width:26px;height:26px;border-radius:6px}
+  .brand-txt strong{font-size:14px}
+  .hero{padding:24px 14px 2px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:13px}
+  .layout{padding:12px 14px 2px;gap:14px}
+  .lower{padding:14px 14px 24px;gap:14px}
+  .card{padding:15px;border-radius:10px}
+  .res-top{padding:16px 15px 13px}
+  .res-body{padding:12px 15px 15px}
+  .res-stats{grid-template-columns:1fr 1fr}
+  .litem{gap:8px;padding:9px 8px 9px 10px}
+  .litem-r{gap:6px}
+  .litem-d{min-width:44px;font-size:13px}
+  .crosssell{font-size:11.5px;text-align:left}
+}
+@media (max-width:400px){
+  .brand-txt strong{font-size:13px}
+  .seg button{padding:5px 7px;font-size:11px}
+  .seg-full button{padding:8px 4px;font-size:12px}
+  .seg-kind button{font-size:11.5px;padding:8px 4px}
+  .row2{gap:8px}
+  .row-date{grid-template-columns:minmax(0,1fr) !important}
+  .stat .val{font-size:17px}
+  .litem{flex-wrap:wrap}
+  .litem-r{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <svg class="brand-mark" aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#18181B"/><text x="32" y="42" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="28" letter-spacing="-1.5" fill="#FAF9F7">JS</text></svg>
+        <div class="brand-txt">
+          <strong data-i18n="brand">IP 갱신 D-Day 체커</strong>
+          <small data-i18n="brandSub">IP &amp; Trademark Renewal Quick-Checker</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="seg" id="langToggle" role="group" aria-label="언어" data-i18n-aria="ariaLang">
+          <button type="button" data-lang="ko" class="on" aria-pressed="true">한글</button>
+          <button type="button" data-lang="en" aria-pressed="false">ENG</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-txt">
+      <div class="eyebrow" aria-hidden="true">IP RENEWAL QUICK-CHECKER</div>
+      <h1 data-i18n="heroTitle">갱신일, 놓치기 전에 D-Day로 확인하세요</h1>
+      <p data-i18n="heroSub">특허·상표·디자인의 등록일이나 직전 납부일을 넣으면, 일반적인 참고 주기로 다음 갱신·연차료 확인 예상 시점과 D-Day를 바로 계산합니다. 여러 건은 리스트(최대 10건)에 모아 CSV로 내보낼 수 있습니다.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary" data-action="example" data-i18n="btnExample">예시 데이터 불러오기</button>
+      <button type="button" class="btn btn-ghost" data-action="reset" data-i18n="btnReset">새로 시작</button>
+      <span class="saved" id="saveBox">
+        <i class="dot" aria-hidden="true"></i>
+        <span id="saveState" data-i18n="savedOk">자동 저장됨</span>
+        <span class="saved-note" data-i18n="savedNote">이 브라우저에만 저장</span>
+      </span>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div class="col col-form">
+      <section class="card" id="secForm">
+        <div class="sec-head"><span class="step">1</span><h2 data-i18n="sec1">권리 정보 입력</h2></div>
+        <p class="sec-hint" data-i18n="sec1Hint">권리 유형·국가·기준일을 고르면 결과 카드가 바로 갱신됩니다. 리스트에 추가하면 여러 건을 한 번에 볼 수 있습니다.</p>
+        <div class="form-grid">
+          <div class="field">
+            <span class="lbl" data-i18n="fType">권리 유형</span>
+            <div class="seg seg-full" id="typeToggle" role="group" aria-label="권리 유형" data-i18n-aria="ariaType">
+              <button type="button" data-type="patent" aria-pressed="false" data-i18n="typePatent">특허</button>
+              <button type="button" data-type="trademark" class="on" aria-pressed="true" data-i18n="typeTrademark">상표</button>
+              <button type="button" data-type="design" aria-pressed="false" data-i18n="typeDesign">디자인</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" data-i18n="fCountry">국가 (공식 등록원부)</span>
+            <div class="seg seg-full cols4" id="countryToggle" role="group" aria-label="국가" data-i18n-aria="ariaCountry">
+              <button type="button" data-country="KR" class="on" aria-pressed="true">KR</button>
+              <button type="button" data-country="US" aria-pressed="false">US</button>
+              <button type="button" data-country="EP" aria-pressed="false">EP</button>
+              <button type="button" data-country="JP" aria-pressed="false">JP</button>
+            </div>
+            <span class="hint" data-i18n="countryHint">EP는 EPO(특허) · EUIPO(상표·디자인) 기준입니다.</span>
+          </div>
+          <div class="field">
+            <label for="fName" data-i18n="fName">명칭 / 메모 (선택)</label>
+            <input id="fName" class="input" type="text" maxlength="80" data-i18n-ph="fNamePh" placeholder="예: 상표명 또는 출원번호">
+          </div>
+          <div class="row2 row-date">
+            <div class="field">
+              <label for="fDate" data-i18n="fBase">등록일 / 직전 납부일</label>
+              <input id="fDate" class="input" type="date">
+            </div>
+            <div class="field">
+              <span class="lbl" data-i18n="fKind">기준일 구분</span>
+              <div class="seg seg-kind" id="kindToggle" role="group" aria-label="기준일 구분" data-i18n-aria="ariaKind">
+                <button type="button" data-kind="reg" class="on" aria-pressed="true" data-i18n="kindReg">등록일</button>
+                <button type="button" data-kind="paid" aria-pressed="false" data-i18n="kindPaid">직전 납부일</button>
+              </div>
+            </div>
+          </div>
+          <span class="hint" data-i18n="dateHint">등록일을 넣으면 등록일부터의 주기로, 직전 납부일을 넣으면 그 날부터 다음 주기로 계산합니다.</span>
+          <button type="button" class="btn btn-primary btn-block" id="btnAdd" data-action="add" data-i18n="btnAdd">리스트에 추가</button>
+        </div>
+      </section>
+
+      <section class="card" id="secList">
+        <div class="sec-head">
+          <div class="sec-head-l"><span class="step">2</span><h2><span data-i18n="sec2">내 리스트</span> <span class="list-count" id="listCount">0 / 10</span></h2></div>
+          <button type="button" class="btn btn-ghost btn-sm sec-head-r" id="btnCsv" data-action="csv" data-i18n="btnCsv">CSV 내보내기</button>
+        </div>
+        <p class="sec-hint" data-i18n="listHint">마감이 가까운 순으로 정렬됩니다. 최대 10건까지 이 브라우저에 저장되며 CSV로 내보낼 수 있습니다.</p>
+        <div id="listBox"></div>
+      </section>
+    </div>
+
+    <div class="col col-result">
+      <div class="result-stick">
+        <section class="card result-card" id="secResult" aria-live="polite">
+          <div class="res-top">
+            <div class="res-top-row">
+              <span class="lbl" data-i18n="resLbl">차기 갱신·연차료 확인 예상 시점</span>
+              <span class="chip chip-mute" id="resChip">—</span>
+            </div>
+            <div class="res-dday" id="resDday">—</div>
+            <div class="res-dueline" id="resDueLine">—</div>
+            <div class="res-sub" id="resSub"></div>
+          </div>
+          <div class="res-body">
+            <div class="res-row"><span data-i18n="resRType">권리 · 국가</span><b id="valType">—</b></div>
+            <div class="res-row"><span data-i18n="resRBase">기준일</span><b id="valBase">—</b></div>
+            <div class="res-row"><span data-i18n="resRCycle">적용 참고 주기</span><b id="valCycle">—</b></div>
+            <div class="res-row"><span data-i18n="resRDue">다음 확인 예상 시점</span><b id="valDue">—</b></div>
+            <div class="res-stats">
+              <div class="stat" id="statTotalBox">
+                <label data-i18n="statTotal">리스트 전체</label>
+                <div class="val" id="statTotal">0</div>
+              </div>
+              <div class="stat" id="statOverdueBox">
+                <label data-i18n="statOverdue">OVERDUE</label>
+                <div class="val" id="statOverdue">0</div>
+              </div>
+              <div class="stat" id="statD30Box">
+                <label data-i18n="statD30">D-30 이내</label>
+                <div class="val" id="statD30">0</div>
+              </div>
+              <div class="stat" id="statD90Box">
+                <label data-i18n="statD90">D-90 이내</label>
+                <div class="val" id="statD90">0</div>
+              </div>
+            </div>
+            <div class="nearest" id="nearestBox"><small data-i18n="nearest">가장 가까운 일정</small><span id="nearestVal">—</span></div>
+            <div class="empty-hint" id="resEmptyHint" style="display:none" data-i18n="resEmptyHint">권리 유형과 기준일을 입력하면 여기에 D-Day가 바로 표시됩니다.</div>
+            <div class="rule-note" id="ruleNote"></div>
+            <div class="ref-label" data-i18n="refLabel">참고용 추정치 · 공식 등록원부(KIPO/USPTO/EUIPO/JPO) 확인 필수</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="lower">
+    <section class="card" id="secTable">
+      <div class="sec-head"><span class="step">3</span><h2 data-i18n="tableTitle">참고 주기표</h2></div>
+      <p class="sec-hint" data-i18n="tableHint">이 도구가 계산에 쓰는 일반적인 참고 주기입니다. 규정은 관할, 권리 유형, 출원·등록 시점에 따라 다르고 바뀝니다 — 실제 마감일은 공식 등록원부에서 확인하세요.</p>
+      <div class="table-wrap">
+        <table class="ref">
+          <thead>
+            <tr>
+              <th data-i18n="thCountry">국가</th>
+              <th data-i18n="thType">권리</th>
+              <th data-i18n="thCycle">일반적인 주기</th>
+              <th data-i18n="thReg">확인할 공식 등록원부</th>
+            </tr>
+          </thead>
+          <tbody id="refBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="crosssell">
+      <a href="https://jokerninja14.gumroad.com/l/ip-renewal-tracker/IPLAUNCH20" target="_blank" rel="noopener" id="crossLink"><span data-i18n="crossSell">여러 국가의 특허·상표를 함께 관리하시나요? → Full 2027 Excel Tracker</span></a>
+    </div>
+
+    <footer class="foot">
+      <p class="foot-disc" data-i18n="footDisclaimer">이 도구는 일반 공개 정보를 기반으로 한 일정 D-Day 확인 도구이며, 법률 자문이나 공식 등록원부가 아닙니다.</p>
+      <p data-i18n="footPrivacy">모든 계산은 이 브라우저 안에서만 처리되며, 입력한 내용은 서버로 전송되지 않습니다.</p>
+      <p class="foot-ver"><span data-i18n="footVer">무료 도구 v1.0</span></p>
+    </footer>
+  </div>
+
+  <div class="mobile-bar" id="mobileBar">
+    <div class="mb-l">
+      <span data-i18n="mbLabel">다음 D-Day</span>
+      <b id="mbDday">—</b>
+    </div>
+    <div class="mb-r">
+      <a class="btn btn-ghost btn-sm" href="#secList" data-i18n="mbList">리스트</a>
+      <button type="button" class="btn btn-primary btn-sm" data-action="csv" data-i18n="mbCsv">CSV</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     CONFIG — 도메인·판매 링크 연결 시 여기만 수정하면 됩니다.
+     ========================================================= */
+  var CONFIG = {
+    STORE_KEY: 'ip_renewal_checker_v1',
+    MAX_ITEMS: 10,
+    TRACKER_URL: 'https://jokerninja14.gumroad.com/l/ip-renewal-tracker/IPLAUNCH20'
+  };
+
+  /* ============================ i18n ============================ */
+  var I18N = {
+    ko: {
+      pageTitle: 'IP 갱신 D-Day 체커 — 특허·상표·디자인 갱신·연차료 일정 확인',
+      brand: 'IP 갱신 D-Day 체커',
+      brandSub: 'IP & Trademark Renewal Quick-Checker',
+      heroTitle: '갱신일, 놓치기 전에 D-Day로 확인하세요',
+      heroSub: '특허·상표·디자인의 등록일이나 직전 납부일을 넣으면, 일반적인 참고 주기로 다음 갱신·연차료 확인 예상 시점과 D-Day를 바로 계산합니다. 여러 건은 리스트(최대 10건)에 모아 CSV로 내보낼 수 있습니다.',
+      btnExample: '예시 데이터 불러오기',
+      btnReset: '새로 시작',
+      savedOk: '자동 저장됨',
+      savedFail: '저장 불가(브라우저 저장소 차단)',
+      savedNote: '이 브라우저에만 저장',
+      ariaLang: '언어',
+      ariaType: '권리 유형',
+      ariaCountry: '국가',
+      ariaKind: '기준일 구분',
+
+      sec1: '권리 정보 입력',
+      sec1Hint: '권리 유형·국가·기준일을 고르면 결과 카드가 바로 갱신됩니다. 리스트에 추가하면 여러 건을 한 번에 볼 수 있습니다.',
+      fType: '권리 유형', typePatent: '특허', typeTrademark: '상표', typeDesign: '디자인',
+      fCountry: '국가 (공식 등록원부)',
+      countryHint: 'EP는 EPO(특허) · EUIPO(상표·디자인) 기준입니다.',
+      fName: '명칭 / 메모 (선택)', fNamePh: '예: 상표명 또는 출원번호',
+      fBase: '등록일 / 직전 납부일', fKind: '기준일 구분',
+      kindReg: '등록일', kindPaid: '직전 납부일',
+      dateHint: '등록일을 넣으면 등록일부터의 주기로, 직전 납부일을 넣으면 그 날부터 다음 주기로 계산합니다.',
+      btnAdd: '리스트에 추가',
+      addNoDate: '기준일을 먼저 입력해 주세요.',
+      addLimit: '최대 10건까지 추가할 수 있습니다.',
+      addOk: '리스트에 추가했습니다. ({n}/10)',
+
+      sec2: '내 리스트', listCount: '{n} / 10',
+      listHint: '마감이 가까운 순으로 정렬됩니다. 최대 10건까지 이 브라우저에 저장되며 CSV로 내보낼 수 있습니다.',
+      listEmpty: '아직 추가한 권리가 없습니다. 위에서 권리 정보를 입력하고 「리스트에 추가」를 눌러 보세요.',
+      btnCsv: 'CSV 내보내기',
+      itemDelete: '항목 삭제',
+      itemLoad: '입력 폼으로 불러오기',
+      toastCsv: 'CSV 파일을 저장했습니다.',
+
+      resLbl: '차기 갱신·연차료 확인 예상 시점',
+      resEmptyHint: '권리 유형과 기준일을 입력하면 여기에 D-Day가 바로 표시됩니다.',
+      resRType: '권리 · 국가', resRBase: '기준일', resRCycle: '적용 참고 주기', resRDue: '다음 확인 예상 시점', resRStatus: '상태',
+      kindRegShort: '등록일 기준', kindPaidShort: '직전 납부일 기준',
+      statTotal: '리스트 전체', statOverdue: 'OVERDUE', statD30: 'D-30 이내', statD90: 'D-90 이내',
+      nearest: '가장 가까운 일정', nearestNone: '리스트에 추가한 일정이 아직 없습니다.',
+      refLabel: '참고용 추정치 · 공식 등록원부(KIPO/USPTO/EUIPO/JPO) 확인 필수',
+      ruleNotePrefix: '참고: ',
+      daysLeftNote: '오늘 기준 {n}일 남음', daysPastNote: '오늘 기준 {n}일 지남', daysTodayNote: '오늘 기준 오늘이 마감일',
+      noFeeTitle: '유지료 없음', noFeeText: '이 조합은 별도의 유지료·갱신 일정이 없습니다.',
+      endedTitle: '추가 유지료 일정 없음', endedText: '유지료 납부 일정(3.5·7.5·11.5년)이 모두 지난 시점입니다.',
+      detailAnnualReg: '{y}년차 연차료 예상', detailAnnualPaid: '다음 연차료 예상', detailTerm: '{n}회차 갱신 예상', detailTermPaid: '다음 갱신 예상',
+      msPat0: '3.5년 유지료', msPat1: '7.5년 유지료', msPat2: '11.5년 유지료', msPatNext: '다음 유지료 예상',
+      msTm0: '§8 선언 (5~6년차)', msTm1: '§8+§9 갱신 (9~10년차)', msTm2: '§8+§9 갱신 ({n}년차)', msTmNext: '§8+§9 갱신 예상',
+
+      tableTitle: '참고 주기표',
+      tableHint: '이 도구가 계산에 쓰는 일반적인 참고 주기입니다. 규정은 관할, 권리 유형, 출원·등록 시점에 따라 다르고 바뀝니다 — 실제 마감일은 공식 등록원부에서 확인하세요.',
+      thCountry: '국가', thType: '권리', thCycle: '일반적인 주기', thReg: '확인할 공식 등록원부',
+      cKR: '한국 · KIPO', cUS: '미국 · USPTO', cEP: '유럽 · EPO·EUIPO', cJP: '일본 · JPO',
+
+      crossSell: '여러 국가의 특허·상표를 함께 관리하시나요? → Full 2027 Excel Tracker',
+      footDisclaimer: '이 도구는 일반 공개 정보를 기반으로 한 일정 D-Day 확인 도구이며, 법률 자문이나 공식 등록원부가 아닙니다.',
+      footPrivacy: '모든 계산은 이 브라우저 안에서만 처리되며, 입력한 내용은 서버로 전송되지 않습니다.',
+      footVer: '무료 도구 v1.0',
+      toastExample: '예시 데이터를 불러왔습니다.',
+      toastReset: '모두 지우고 새로 시작합니다.',
+      confirmReset: '입력한 내용과 리스트를 모두 지우고 새로 시작할까요?',
+      mbLabel: '다음 D-Day', mbList: '리스트', mbCsv: 'CSV',
+      statusOverdue: 'OVERDUE', statusSoon: 'DUE SOON', statusOk: 'OK', statusNoFee: 'NO FEE', statusEnded: 'ENDED',
+      noValue: '—'
+    },
+    en: {
+      pageTitle: 'IP Renewal D-Day Checker — Patent, trademark & design renewal quick check',
+      brand: 'IP Renewal D-Day Checker',
+      brandSub: 'IP & Trademark Renewal Quick-Checker',
+      heroTitle: 'Know your renewal D-Day before it slips',
+      heroSub: 'Enter a registration date or the last payment date for a patent, trademark or design and this tool estimates the next renewal or annuity check date and its D-Day from general reference cycles. Collect up to 10 rights in a list and export them as CSV.',
+      btnExample: 'Load sample data',
+      btnReset: 'Reset',
+      savedOk: 'Auto-saved',
+      savedFail: 'Saving unavailable (storage blocked)',
+      savedNote: 'Saved in this browser only',
+      ariaLang: 'Language',
+      ariaType: 'Right type',
+      ariaCountry: 'Country',
+      ariaKind: 'Base date type',
+
+      sec1: 'Enter a right',
+      sec1Hint: 'Pick the right type, country and base date and the result card updates live. Add it to the list to keep several rights together.',
+      fType: 'Right type', typePatent: 'Patent', typeTrademark: 'Trademark', typeDesign: 'Design',
+      fCountry: 'Country (official register)',
+      countryHint: 'EP uses EPO (patents) and EUIPO (trademarks · designs).',
+      fName: 'Name / note (optional)', fNamePh: 'e.g. Mark name or application no.',
+      fBase: 'Registration date / last payment date', fKind: 'Base date type',
+      kindReg: 'Registration date', kindPaid: 'Last payment date',
+      dateHint: 'A registration date counts the cycle from registration; a last payment date counts the next cycle from that day.',
+      btnAdd: 'Add to list',
+      addNoDate: 'Enter a base date first.',
+      addLimit: 'You can add up to 10 items.',
+      addOk: 'Added to the list. ({n}/10)',
+
+      sec2: 'My list', listCount: '{n} / 10',
+      listHint: 'Sorted by nearest deadline. Up to 10 items are saved in this browser and can be exported as CSV.',
+      listEmpty: 'No rights added yet. Enter one above and press “Add to list”.',
+      btnCsv: 'Export CSV',
+      itemDelete: 'Delete item',
+      itemLoad: 'Load into the form',
+      toastCsv: 'CSV file saved.',
+
+      resLbl: 'Next renewal / annuity check (estimate)',
+      resEmptyHint: 'Choose a right type and base date and the D-Day appears here.',
+      resRType: 'Right · country', resRBase: 'Base date', resRCycle: 'Reference cycle used', resRDue: 'Next check (estimate)', resRStatus: 'Status',
+      kindRegShort: 'from registration date', kindPaidShort: 'from last payment date',
+      statTotal: 'In list', statOverdue: 'OVERDUE', statD30: 'Within 30 days', statD90: 'Within 90 days',
+      nearest: 'Nearest deadline', nearestNone: 'No deadlines in the list yet.',
+      refLabel: 'Reference estimate only · Always confirm in the official register (KIPO/USPTO/EUIPO/JPO)',
+      ruleNotePrefix: 'Note: ',
+      daysLeftNote: '{n} days left from today', daysPastNote: '{n} days past due', daysTodayNote: 'Due today',
+      noFeeTitle: 'No maintenance fee', noFeeText: 'This combination has no separate maintenance or renewal schedule.',
+      endedTitle: 'No further maintenance fees', endedText: 'All maintenance milestones (3.5, 7.5 and 11.5 years) are already behind.',
+      detailAnnualReg: 'Year-{y} annuity (est.)', detailAnnualPaid: 'Next annuity (est.)', detailTerm: 'Renewal #{n} (est.)', detailTermPaid: 'Next renewal (est.)',
+      msPat0: '3.5-year maintenance fee', msPat1: '7.5-year maintenance fee', msPat2: '11.5-year maintenance fee', msPatNext: 'Next maintenance fee (est.)',
+      msTm0: '§8 declaration (years 5–6)', msTm1: '§8 + §9 renewal (years 9–10)', msTm2: '§8 + §9 renewal (year {n})', msTmNext: '§8 + §9 renewal (est.)',
+
+      tableTitle: 'Reference cycle table',
+      tableHint: 'General reference cycles used by this tool. Rules vary by jurisdiction, right type and filing or registration date, and they change — always confirm actual deadlines in the official register.',
+      thCountry: 'Country', thType: 'Right', thCycle: 'Typical cycle', thReg: 'Official register to confirm',
+      cKR: 'Korea · KIPO', cUS: 'United States · USPTO', cEP: 'Europe · EPO·EUIPO', cJP: 'Japan · JPO',
+
+      crossSell: 'Managing multiple patents or trademarks across countries? → Full 2027 Excel Tracker',
+      footDisclaimer: 'A schedule D-Day checker based on general public information. Not legal advice, and not an official register.',
+      footPrivacy: 'All calculations run in this browser. Nothing you type is sent to a server.',
+      footVer: 'Free tool v1.0',
+      toastExample: 'Sample data loaded.',
+      toastReset: 'Cleared.',
+      confirmReset: 'Clear the form and the list and start over?',
+      mbLabel: 'Next D-Day', mbList: 'List', mbCsv: 'CSV',
+      statusOverdue: 'OVERDUE', statusSoon: 'DUE SOON', statusOk: 'OK', statusNoFee: 'NO FEE', statusEnded: 'ENDED',
+      noValue: '—'
+    }
+  };
+
+  /* ============================ reference rules ============================
+     일반 공개 정보 기반의 참고 주기 (3호 트래커 가이드의 일반 참고표와 동일한 기준).
+     kind:
+       annual      — 매년 기념일 연차료 (startYear: 첫 연차료 연차 → reg 기준 k0 = startYear - 1)
+       term        — cycleYears 마다 갱신 (상표 10년 등)
+       milestonesM — 등록 후 개월 수 마일스톤 (US 실용특허)
+       milestonesY — 등록 후 연차 마일스톤 (US 상표)
+       nofee       — 유지료 없음 (US 디자인)
+     ======================================================================== */
+  var RULES = {
+    KR: {
+      patent: { kind: 'annual', startYear: 4, termYears: 20, reg: 'KIPRIS · 특허로',
+        cycle: { ko: '매년 (4년차부터)', en: 'Annual (from year 4)' },
+        note: { ko: '특허 존속기간 20년. 1~3년차분은 설정등록 시 납부하고 4년차분부터 매년 연차등록료를 냅니다.', en: '20-year term. Years 1–3 are paid at registration; annual registration fees run from year 4.' } },
+      trademark: { kind: 'term', cycleYears: 10, reg: 'KIPRIS · 특허로',
+        cycle: { ko: '10년마다', en: 'Every 10 years' },
+        note: { ko: '존속기간 10년. 만료 전 1년 이내 갱신등록 신청 가능, 만료 후 6개월 이내 기한 후 신청(가산금). 5년 단위 분할납부 가능.', en: '10-year term. Renewal may be filed within 1 year before expiry; a 6-month late window with surcharge follows expiry. Payment in 5-year instalments is possible.' } },
+      design: { kind: 'annual', startYear: 4, termYears: 20, reg: 'KIPRIS · 특허로',
+        cycle: { ko: '매년 (4년차부터)', en: 'Annual (from year 4)' },
+        note: { ko: '디자인 존속기간 20년. 1~3년차분은 설정등록 시 납부하고 4년차분부터 매년 연차등록료를 냅니다.', en: '20-year term. Years 1–3 are paid at registration; annual registration fees run from year 4.' } }
+    },
+    US: {
+      patent: { kind: 'milestonesM', offsetsM: [42, 90, 138], paidStepM: 48, reg: 'USPTO Patent Center',
+        cycle: { ko: '등록 후 3.5 · 7.5 · 11.5년', en: '3.5 · 7.5 · 11.5 yrs after grant' },
+        note: { ko: '실용특허 유지료는 등록 후 3.5년·7.5년·11.5년에 납부, 각 6개월 유예기간(가산료). 미국 디자인·식물특허는 유지료가 없습니다. 등록일(특허권 설정일) 기준으로 계산합니다.', en: 'Utility patent maintenance fees fall at 3.5, 7.5 and 11.5 years after grant, each with a 6-month grace period (surcharge). US design and plant patents have no maintenance fees. Calculated from the grant date.' } },
+      trademark: { kind: 'milestonesY', offsetsY: [6, 10, 20, 30, 40, 50], reg: 'USPTO Trademark Search',
+        cycle: { ko: '§8 5~6년 · §8+§9 9~10년 · 이후 10년마다', en: '§8 yr 5–6 · §8+§9 yr 9–10 · then every 10 yrs' },
+        note: { ko: '등록 후 5~6년 사이 §8 선언, 9~10년 사이 §8+§9 갱신, 이후 10년마다 반복. 마드리드 기반 등록은 §71 선언. 표시 시점은 각 신청 구간의 끝 연차 기준입니다.', en: '§8 declaration between years 5–6, §8+§9 renewal between years 9–10, then every 10 years. Madrid-based registrations use a §71 declaration. Dates use the end of each filing window.' } },
+      design: { kind: 'nofee', reg: 'USPTO Patent Center',
+        cycle: { ko: '유지료 없음', en: 'No maintenance fees' },
+        note: { ko: '미국 디자인특허는 유지료가 없습니다. 존속기간은 출원일부터 15년입니다(권리 발생 시점은 별도 확인).', en: 'US design patents have no maintenance fees. The term runs 15 years from filing (confirm the effective date separately).' } }
+    },
+    EP: {
+      patent: { kind: 'annual', startYear: 3, termYears: 20, reg: 'EPO Register',
+        cycle: { ko: '매년 (3년차부터)', en: 'Annual (from year 3)' },
+        note: { ko: 'EPO 연차료는 3년차분부터 매년 납부합니다. 납부기한은 출원일 기념일이 속한 달의 말일(참고)입니다.', en: 'EPO renewal fees are due annually from year 3. The due date is the last day of the month containing the filing anniversary (reference).' } },
+      trademark: { kind: 'term', cycleYears: 10, reg: 'EUIPO eSearch',
+        cycle: { ko: '10년마다', en: 'Every 10 years' },
+        note: { ko: 'EUTM 존속기간 10년. 만료 전 6개월 이내 신청·납부, 만료 후 6개월 이내 추가 갱신(25% 가산).', en: 'EUTM term is 10 years. Renew within 6 months before expiry; a 6-month late window with a 25% surcharge follows.' } },
+      design: { kind: 'term', cycleYears: 5, reg: 'EUIPO eSearch',
+        cycle: { ko: '5년마다 (최대 25년)', en: 'Every 5 years (max 25)' },
+        note: { ko: 'EU 등록 디자인은 5년 단위로 갱신하며 최대 25년까지 유지할 수 있습니다.', en: 'EU registered designs renew in 5-year terms, up to 25 years.' } }
+    },
+    JP: {
+      patent: { kind: 'annual', startYear: 4, termYears: 20, reg: 'J-PlatPat',
+        cycle: { ko: '매년 (4년차부터)', en: 'Annual (from year 4)' },
+        note: { ko: '출원일부터 20년. 4년차분부터 연차료를 전년도 말까지 납부하고 6개월 추가납부 기간(가산금)이 있습니다.', en: '20 years from filing. Annuities from year 4, due by the end of the previous year, with a 6-month late window (surcharge).' } },
+      trademark: { kind: 'term', cycleYears: 10, reg: 'J-PlatPat',
+        cycle: { ko: '10년마다', en: 'Every 10 years' },
+        note: { ko: '존속기간 10년. 만료 6개월 전부터 갱신 신청을 할 수 있습니다.', en: '10-year term. Renewal may be filed from 6 months before expiry.' } },
+      design: { kind: 'annual', startYear: 2, termYears: 25, reg: 'J-PlatPat',
+        cycle: { ko: '매년 (2년차부터)', en: 'Annual (from year 2)' },
+        note: { ko: '출원일부터 25년(2020.4.1 이후 출원). 2년차분부터 연차료를 냅니다.', en: '25 years from filing (applications filed on or after 1 Apr 2020). Annuities from year 2.' } }
+    }
+  };
+
+  var COUNTRIES = ['KR', 'US', 'EP', 'JP'];
+  var TYPES = ['patent', 'trademark', 'design'];
+  var TYPE_KEY = { patent: 'typePatent', trademark: 'typeTrademark', design: 'typeDesign' };
+
+  /* ============================ examples ============================ */
+  var EXAMPLES = {
+    ko: [
+      { name: '예시 상표 · 만물상회', type: 'trademark', country: 'KR', dateKind: 'reg', date: '2017-03-15' },
+      { name: '예시 특허 · 공정 제어 장치', type: 'patent', country: 'KR', dateKind: 'reg', date: '2019-09-01' },
+      { name: '예시 실용특허 (US)', type: 'patent', country: 'US', dateKind: 'reg', date: '2020-06-10' },
+      { name: '예시 EUTM', type: 'trademark', country: 'EP', dateKind: 'reg', date: '2019-11-05' },
+      { name: '예시 상표 (JP) — 기한 지남', type: 'trademark', country: 'JP', dateKind: 'paid', date: '2016-11-20' }
+    ],
+    en: [
+      { name: 'Sample mark (KR)', type: 'trademark', country: 'KR', dateKind: 'reg', date: '2017-03-15' },
+      { name: 'Sample patent — process control', type: 'patent', country: 'KR', dateKind: 'reg', date: '2019-09-01' },
+      { name: 'Sample utility patent (US)', type: 'patent', country: 'US', dateKind: 'reg', date: '2020-06-10' },
+      { name: 'Sample EUTM', type: 'trademark', country: 'EP', dateKind: 'reg', date: '2019-11-05' },
+      { name: 'Sample mark (JP) — overdue', type: 'trademark', country: 'JP', dateKind: 'paid', date: '2016-11-20' }
+    ]
+  };
+
+  /* ============================ helpers ============================ */
+  var state = null;
+  var ui = { storageOk: true, saveTimer: null, toastTimer: null };
+  var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function t(key, vars) {
+    var lang = (state && state.lang === 'en') ? 'en' : 'ko';
+    var s = (I18N[lang] && I18N[lang][key] != null) ? I18N[lang][key] : (I18N.ko[key] != null ? I18N.ko[key] : key);
+    if (vars) {
+      s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+    }
+    return s;
+  }
+  function lang() { return (state && state.lang === 'en') ? 'en' : 'ko'; }
+
+  function parseYMD(s) {
+    if (typeof s !== 'string') return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var ms = Date.UTC(y, mo - 1, d);
+    var dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return ms;
+  }
+  function todayUTC() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function daysInMonth(y, m0) { return new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate(); }
+  function addYears(ms, years) {
+    var d = new Date(ms), y = d.getUTCFullYear() + years, m0 = d.getUTCMonth(), day = d.getUTCDate();
+    var dim = daysInMonth(y, m0); if (day > dim) day = dim;
+    return Date.UTC(y, m0, day);
+  }
+  function addMonths(ms, months) {
+    var d = new Date(ms), y = d.getUTCFullYear(), m0 = d.getUTCMonth() + months, day = d.getUTCDate();
+    y += Math.floor(m0 / 12); m0 = ((m0 % 12) + 12) % 12;
+    var dim = daysInMonth(y, m0); if (day > dim) day = dim;
+    return Date.UTC(y, m0, day);
+  }
+  function ymdOf(ms) { var d = new Date(ms); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function fmtDate(ms) { return ms == null ? '—' : ymdOf(ms); }
+  function fmtDateLong(ms) {
+    if (ms == null) return '—';
+    var d = new Date(ms);
+    var wd = lang() === 'en' ? WD_EN[d.getUTCDay()] : WD_KO[d.getUTCDay()];
+    return ymdOf(ms) + ' (' + wd + ')';
+  }
+
+  function ruleFor(country, type) {
+    if (!RULES[country] || !RULES[country][type]) return RULES.KR.trademark;
+    return RULES[country][type];
+  }
+  function typeName(type) { return t(TYPE_KEY[type] || 'typeTrademark'); }
+  function countryName(country) { return t('c' + country); }
+
+  /* ============================ state ============================ */
+  function freshState() {
+    return { lang: 'ko', type: 'trademark', country: 'KR', dateKind: 'reg', name: '', date: '', list: [] };
+  }
+
+  function validEntry(o) {
+    if (!o || typeof o !== 'object') return null;
+    if (TYPES.indexOf(o.type) < 0) return null;
+    if (COUNTRIES.indexOf(o.country) < 0) return null;
+    if (o.dateKind !== 'reg' && o.dateKind !== 'paid') return null;
+    if (parseYMD(o.date) == null) return null;
+    return {
+      id: (typeof o.id === 'string' && o.id) ? o.id : uid(),
+      name: typeof o.name === 'string' ? o.name.slice(0, 80) : '',
+      type: o.type, country: o.country, dateKind: o.dateKind, date: o.date
+    };
+  }
+
+  function loadState() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(CONFIG.STORE_KEY); } catch (e) { ui.storageOk = false; }
+    if (!raw) return freshState();
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return freshState();
+      var s = freshState();
+      if (o.lang === 'en' || o.lang === 'ko') s.lang = o.lang;
+      if (TYPES.indexOf(o.type) >= 0) s.type = o.type;
+      if (COUNTRIES.indexOf(o.country) >= 0) s.country = o.country;
+      if (o.dateKind === 'reg' || o.dateKind === 'paid') s.dateKind = o.dateKind;
+      if (typeof o.name === 'string') s.name = o.name.slice(0, 80);
+      if (typeof o.date === 'string' && parseYMD(o.date) != null) s.date = o.date;
+      if (Array.isArray(o.list)) {
+        var seen = {};
+        s.list = o.list.slice(0, 30).map(validEntry).filter(function (x) {
+          if (!x || seen[x.id]) return false;
+          seen[x.id] = true; return true;
+        }).slice(0, CONFIG.MAX_ITEMS);
+      }
+      return s;
+    } catch (e) { return freshState(); }
+  }
+
+  function persist() {
+    if (!ui.storageOk) { setSaveLabel(); return; }
+    try {
+      window.localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(state));
+      var box = $('#saveBox');
+      if (box) { box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); }
+    } catch (e) { ui.storageOk = false; setSaveLabel(); }
+  }
+  function scheduleSave() { clearTimeout(ui.saveTimer); ui.saveTimer = setTimeout(persist, 280); }
+  function setSaveLabel() { var el = $('#saveState'); if (el) el.textContent = ui.storageOk ? t('savedOk') : t('savedFail'); }
+
+  /* ============================ calculation ============================
+     기준일 구분:
+       등록일(reg)     — 등록일에서 시작해 오늘 이후의 다음 주기/마일스톤을 계산합니다.
+                         직전 주기가 90일 이내에 지났다면 그 시점을 OVERDUE로 표시합니다
+                         (갱신·납부 여부를 확인하라는 뜻, DUE SOON과 같은 90일 검토 창).
+       직전 납부일(paid) — 직전 납부일 + 한 주기(연차료 1년, 상표 10년, US 특허 48개월 등)를
+                         그대로 다음 시점으로 계산하므로 지났으면 OVERDUE가 됩니다.
+     ==================================================================== */
+  function diffDays(a, b) { return Math.round((a - b) / 86400000); }
+
+  function computeEntry(e, today) {
+    var rule = ruleFor(e.country, e.type);
+    var base = parseYMD(e.date);
+    if (base == null) return null;
+    if (rule.kind === 'nofee') {
+      return { kind: 'nofee', rule: rule, base: base, due: null, days: null, status: 'nofee', detail: t('noFeeTitle') };
+    }
+    var due = null, detail = '', k, d, i, p, recent;
+
+    if (rule.kind === 'annual') {
+      if (e.dateKind === 'paid') {
+        due = addYears(base, 1);
+        detail = t('detailAnnualPaid');
+      } else {
+        var k0 = rule.startYear ? Math.max(1, rule.startYear - 1) : 1;
+        for (k = k0; k < 300; k++) { d = addYears(base, k); if (d >= today) { due = d; break; } }
+        if (due != null) {
+          detail = t('detailAnnualReg', { y: k + 1 });
+          if (due !== today && k - 1 >= k0) {
+            p = addYears(base, k - 1);
+            if (p < today && diffDays(today, p) <= 90) { due = p; detail = t('detailAnnualReg', { y: k }); }
+          }
+        }
+      }
+    } else if (rule.kind === 'term') {
+      if (e.dateKind === 'paid') {
+        due = addYears(base, rule.cycleYears);
+        detail = t('detailTermPaid');
+      } else {
+        for (k = 1; k < 120; k++) { d = addYears(base, k * rule.cycleYears); if (d >= today) { due = d; break; } }
+        if (due != null) {
+          detail = t('detailTerm', { n: k });
+          if (due !== today && k - 1 >= 1) {
+            p = addYears(base, (k - 1) * rule.cycleYears);
+            if (p < today && diffDays(today, p) <= 90) { due = p; detail = t('detailTerm', { n: k - 1 }); }
+          }
+        }
+      }
+    } else if (rule.kind === 'milestonesM') {
+      if (e.dateKind === 'paid') {
+        due = addMonths(base, rule.paidStepM); detail = t('msPatNext');
+      } else {
+        for (i = 0; i < rule.offsetsM.length; i++) {
+          d = addMonths(base, rule.offsetsM[i]);
+          if (d >= today) { due = d; detail = t('msPat' + i); break; }
+        }
+        if (due != null && due !== today && i - 1 >= 0) {
+          p = addMonths(base, rule.offsetsM[i - 1]);
+          if (p < today && diffDays(today, p) <= 90) { due = p; detail = t('msPat' + (i - 1)); }
+        } else if (due == null) {
+          p = addMonths(base, rule.offsetsM[rule.offsetsM.length - 1]);
+          if (p < today && diffDays(today, p) <= 90) { due = p; detail = t('msPat' + (rule.offsetsM.length - 1)); }
+        }
+      }
+    } else if (rule.kind === 'milestonesY') {
+      if (e.dateKind === 'paid') {
+        due = addYears(base, 10); detail = t('msTmNext');
+      } else {
+        for (i = 0; i < rule.offsetsY.length; i++) {
+          d = addYears(base, rule.offsetsY[i]);
+          if (d >= today) {
+            due = d;
+            if (i === 0) detail = t('msTm0');
+            else if (i === 1) detail = t('msTm1');
+            else detail = t('msTm2', { n: rule.offsetsY[i] });
+            break;
+          }
+        }
+        if (due != null && due !== today && i - 1 >= 0) {
+          p = addYears(base, rule.offsetsY[i - 1]);
+          if (p < today && diffDays(today, p) <= 90) {
+            due = p;
+            if (i - 1 === 0) detail = t('msTm0');
+            else if (i - 1 === 1) detail = t('msTm1');
+            else detail = t('msTm2', { n: rule.offsetsY[i - 1] });
+          }
+        }
+      }
+    }
+
+    if (due == null) {
+      return { kind: 'ended', rule: rule, base: base, due: null, days: null, status: 'ended', detail: t('endedTitle') };
+    }
+    var days = diffDays(due, today);
+    var status = days < 0 ? 'overdue' : (days <= 90 ? 'soon' : 'ok');
+    return { kind: 'due', rule: rule, base: base, due: due, days: days, status: status, detail: detail };
+  }
+
+  function ddayText(c) {
+    if (!c || c.kind !== 'due') return '—';
+    if (c.days === 0) return 'D-DAY';
+    if (c.days > 0) return 'D-' + c.days;
+    return 'D+' + (-c.days);
+  }
+  function chipInfo(c) {
+    if (!c) return { cls: 'chip-mute', label: '—' };
+    if (c.kind === 'nofee') return { cls: 'chip-mute', label: t('statusNoFee') };
+    if (c.kind === 'ended') return { cls: 'chip-mute', label: t('statusEnded') };
+    if (c.status === 'overdue') return { cls: 'chip-overdue', label: t('statusOverdue') };
+    if (c.status === 'soon') return { cls: 'chip-soon', label: t('statusSoon') };
+    return { cls: 'chip-ok', label: t('statusOk') };
+  }
+  function entryLabel(e) {
+    var n = (e.name || '').trim();
+    if (n) return n;
+    return e.country + ' ' + typeName(e.type);
+  }
+  function sortedList(today) {
+    return state.list.map(function (e, idx) { return { e: e, c: computeEntry(e, today), idx: idx }; })
+      .sort(function (a, b) {
+        var da = (a.c && a.c.days != null) ? a.c.days : Infinity;
+        var db = (b.c && b.c.days != null) ? b.c.days : Infinity;
+        if (da !== db) return da - db;
+        return a.idx - b.idx;
+      });
+  }
+
+  /* ============================ rendering ============================ */
+  function applyStaticI18n() {
+    document.documentElement.lang = state.lang;
+    document.title = t('pageTitle');
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    setSaveLabel();
+  }
+
+  function syncControls() {
+    $$('#langToggle [data-lang]').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === state.lang;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#typeToggle [data-type]').forEach(function (b) {
+      var on = b.getAttribute('data-type') === state.type;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#countryToggle [data-country]').forEach(function (b) {
+      var on = b.getAttribute('data-country') === state.country;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#kindToggle [data-kind]').forEach(function (b) {
+      var on = b.getAttribute('data-kind') === state.dateKind;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var fName = $('#fName'); if (fName && document.activeElement !== fName) fName.value = state.name;
+    var fDate = $('#fDate'); if (fDate && document.activeElement !== fDate) fDate.value = state.date;
+  }
+
+  function renderList() {
+    var today = todayUTC();
+    var box = $('#listBox');
+    var n = state.list.length;
+    $('#listCount').textContent = t('listCount', { n: n === 0 ? 0 : n });
+
+    if (!n) {
+      box.innerHTML = '<div class="empty-items">' + esc(t('listEmpty')) + '</div>';
+    } else {
+      var rows = sortedList(today);
+      box.innerHTML = rows.map(function (x) {
+        var e = x.e, c = x.c, ci = chipInfo(c);
+        var meta = e.country + ' · ' + typeName(e.type) + ' · ' + (e.dateKind === 'reg' ? t('kindReg') : t('kindPaid')) + ' ' + e.date;
+        if (c && c.kind === 'due') meta += ' → ' + fmtDate(c.due);
+        return '<div class="litem" data-id="' + esc(e.id) + '">'
+          + '<button type="button" class="litem-btn" data-load="1" title="' + esc(t('itemLoad')) + '" aria-label="' + esc(t('itemLoad') + ': ' + entryLabel(e)) + '">'
+          +   '<span class="litem-title">' + esc(entryLabel(e)) + '</span>'
+          +   '<span class="litem-meta">' + esc(meta) + '</span>'
+          + '</button>'
+          + '<div class="litem-r">'
+          +   '<span class="chip ' + ci.cls + '">' + esc(ci.label) + '</span>'
+          +   '<b class="litem-d">' + esc(ddayText(c)) + '</b>'
+          +   '<button type="button" class="icon-btn" data-del="1" aria-label="' + esc(t('itemDelete')) + '" title="' + esc(t('itemDelete')) + '">&times;</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
+    var addBtn = $('#btnAdd');
+    if (addBtn) addBtn.disabled = (n >= CONFIG.MAX_ITEMS);
+    var csvBtn = $('#btnCsv');
+    if (csvBtn) csvBtn.disabled = (n === 0);
+  }
+
+  function renderResult() {
+    var today = todayUTC();
+    var rule = ruleFor(state.country, state.type);
+    var base = parseYMD(state.date);
+    var c = base == null ? null : computeEntry({ type: state.type, country: state.country, dateKind: state.dateKind, date: state.date }, today);
+
+    var ci = chipInfo(c);
+    var chip = $('#resChip');
+    chip.className = 'chip ' + ci.cls;
+    chip.textContent = ci.label;
+
+    $('#resDday').textContent = c ? ddayText(c) : '—';
+    $('#mbDday').textContent = c ? ddayText(c) : '—';
+
+    var dueLine = '—';
+    if (c && c.kind === 'due') dueLine = t('resRDue') + ' · ' + fmtDateLong(c.due);
+    else if (c && c.kind === 'nofee') dueLine = t('noFeeTitle');
+    else if (c && c.kind === 'ended') dueLine = t('endedTitle');
+    else if (c && c.kind === 'nofee') dueLine = t('noFeeTitle');
+    $('#resDueLine').textContent = dueLine;
+
+    var sub = '';
+    if (c) {
+      var kindShort = state.dateKind === 'reg' ? t('kindRegShort') : t('kindPaidShort');
+      sub = countryName(state.country) + ' · ' + typeName(state.type) + ' · ' + kindShort;
+      if (c.detail) sub += ' · ' + c.detail;
+    }
+    $('#resSub').textContent = sub;
+
+    $('#valType').textContent = countryName(state.country) + ' · ' + typeName(state.type);
+    $('#valBase').textContent = base == null ? '—' : (fmtDateLong(base) + ' (' + (state.dateKind === 'reg' ? t('kindReg') : t('kindPaid')) + ')');
+    $('#valCycle').textContent = rule.cycle[lang()];
+    $('#valDue').textContent = (c && c.kind === 'due') ? fmtDateLong(c.due) : (c && c.kind === 'nofee' ? t('noFeeTitle') : (c && c.kind === 'ended' ? t('endedTitle') : '—'));
+
+    $('#resEmptyHint').style.display = c ? 'none' : '';
+
+    var note = t('ruleNotePrefix') + rule.note[lang()];
+    if (c && c.kind === 'due' && c.days < 0) note += ' ' + t('daysPastNote', { n: -c.days });
+    else if (c && c.kind === 'due' && c.days === 0) note += ' ' + t('daysTodayNote');
+    else if (c && c.kind === 'due') note += ' ' + t('daysLeftNote', { n: c.days });
+    $('#ruleNote').textContent = note;
+
+    // list summary
+    var rows = sortedList(today);
+    var total = rows.length, od = 0, d30 = 0, d90 = 0, near = null;
+    rows.forEach(function (x) {
+      var cc = x.c;
+      if (cc && cc.kind === 'due') {
+        if (cc.days < 0) od++;
+        if (cc.days >= 0 && cc.days <= 30) d30++;
+        if (cc.days >= 0 && cc.days <= 90) d90++;
+        if (near == null || cc.days < near.c.days) near = x;
+      }
+    });
+    $('#statTotal').textContent = total;
+    $('#statOverdue').textContent = od;
+    $('#statD30').textContent = d30;
+    $('#statD90').textContent = d90;
+    $('#statOverdueBox').classList.toggle('warn', od > 0);
+    $('#statD30Box').classList.toggle('hot', d30 > 0);
+    $('#nearestVal').textContent = near
+      ? (entryLabel(near.e) + ' — ' + ddayText(near.c) + ' · ' + fmtDate(near.c.due))
+      : t('nearestNone');
+  }
+
+  function renderRefTable() {
+    var tbody = $('#refBody');
+    if (!tbody) return;
+    var html = '';
+    COUNTRIES.forEach(function (co) {
+      TYPES.forEach(function (ty, i) {
+        var r = RULES[co][ty];
+        html += '<tr' + (i === TYPES.length - 1 ? ' class="grp-end"' : '') + '>';
+        if (i === 0) html += '<td class="ref-country" rowspan="' + TYPES.length + '">' + esc(countryName(co)) + '</td>';
+        html += '<td class="ref-type">' + esc(typeName(ty)) + '</td>';
+        html += '<td class="ref-cycle">' + esc(r.cycle[lang()]) + '</td>';
+        html += '<td class="ref-reg">' + esc(r.reg) + '</td>';
+        html += '</tr>';
+      });
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderAll() {
+    applyStaticI18n();
+    syncControls();
+    renderList();
+    renderResult();
+    renderRefTable();
+  }
+
+  /* ============================ actions ============================ */
+  function toast(msg) {
+    var el = $('#toast');
+    if (!el || !msg) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(ui.toastTimer);
+    ui.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+  }
+
+  function addCurrent() {
+    var d = parseYMD(state.date);
+    if (d == null) { toast(t('addNoDate')); var fi = $('#fDate'); if (fi) fi.focus(); return; }
+    if (state.list.length >= CONFIG.MAX_ITEMS) { toast(t('addLimit')); return; }
+    var entry = validEntry({ id: uid(), name: state.name, type: state.type, country: state.country, dateKind: state.dateKind, date: state.date });
+    if (!entry) { toast(t('addNoDate')); return; }
+    state.list.push(entry);
+    state.name = '';
+    var fName = $('#fName'); if (fName) fName.value = '';
+    syncControls();
+    renderList();
+    renderResult();
+    persist();
+    toast(t('addOk', { n: state.list.length }));
+  }
+
+  function deleteItem(id) {
+    state.list = state.list.filter(function (x) { return x.id !== id; });
+    renderList();
+    renderResult();
+    persist();
+  }
+
+  function loadItem(id) {
+    for (var i = 0; i < state.list.length; i++) {
+      if (state.list[i].id === id) {
+        var e = state.list[i];
+        state.type = e.type; state.country = e.country; state.dateKind = e.dateKind; state.date = e.date; state.name = e.name;
+        syncControls();
+        renderResult();
+        persist();
+        try {
+          if (window.matchMedia && window.matchMedia('(max-width:980px)').matches) {
+            var sec = $('#secResult'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } catch (err) {}
+        return;
+      }
+    }
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCsv() {
+    if (!state.list.length) return;
+    var today = todayUTC();
+    var ko = lang() === 'ko';
+    var header = ko
+      ? ['명칭', '권리 유형', '국가', '기준일 구분', '기준일', '적용 참고 주기', '다음 확인 예상 시점', '남은 일수', '상태', '공식 등록원부']
+      : ['Name', 'Right type', 'Country', 'Base date type', 'Base date', 'Reference cycle', 'Next check (estimate)', 'Days left', 'Status', 'Official register'];
+    var lines = [header.map(csvCell).join(',')];
+    sortedList(today).forEach(function (x) {
+      var e = x.e, c = x.c, ci = chipInfo(c);
+      var cycle = c ? c.rule.cycle[lang()] : '';
+      var due = (c && c.kind === 'due') ? ymdOf(c.due) : '';
+      var days = (c && c.kind === 'due') ? String(c.days) : '';
+      var reg = c ? c.rule.reg : '';
+      lines.push([
+        e.name || '', typeName(e.type), e.country, (e.dateKind === 'reg' ? t('kindReg') : t('kindPaid')),
+        e.date, cycle, due, days, ci.label, reg
+      ].map(csvCell).join(','));
+    });
+    var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'ip-renewal-check-' + ymdOf(today) + '.csv';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast(t('toastCsv'));
+  }
+
+  function loadExample() {
+    var src = EXAMPLES[lang()] || EXAMPLES.ko;
+    var keepLang = state.lang;
+    state.list = src.slice(0, CONFIG.MAX_ITEMS).map(function (it) {
+      return validEntry({ id: uid(), name: it.name, type: it.type, country: it.country, dateKind: it.dateKind, date: it.date });
+    }).filter(Boolean);
+    var first = state.list[0];
+    state.lang = keepLang;
+    if (first) { state.type = first.type; state.country = first.country; state.dateKind = first.dateKind; state.date = first.date; state.name = first.name; }
+    renderAll();
+    persist();
+    toast(t('toastExample'));
+  }
+
+  function resetAll() {
+    var ok = true;
+    try { ok = window.confirm(t('confirmReset')); } catch (e) { ok = true; }
+    if (!ok) return;
+    var keepLang = state.lang;
+    state = freshState();
+    state.lang = keepLang;
+    renderAll();
+    persist();
+    toast(t('toastReset'));
+  }
+
+  function setLang(next) {
+    if (next !== 'ko' && next !== 'en') return;
+    if (next === state.lang) return;
+    state.lang = next;
+    renderAll();
+    persist();
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (el) {
+        var a = el.getAttribute('data-action');
+        if (a === 'example') { e.preventDefault(); loadExample(); }
+        else if (a === 'reset') { e.preventDefault(); resetAll(); }
+        else if (a === 'add') { e.preventDefault(); addCurrent(); }
+        else if (a === 'csv') { e.preventDefault(); exportCsv(); }
+        return;
+      }
+      el = e.target.closest ? e.target.closest('#langToggle [data-lang]') : null;
+      if (el) { setLang(el.getAttribute('data-lang')); return; }
+      el = e.target.closest ? e.target.closest('#typeToggle [data-type]') : null;
+      if (el) { state.type = el.getAttribute('data-type'); syncControls(); renderResult(); scheduleSave(); return; }
+      el = e.target.closest ? e.target.closest('#countryToggle [data-country]') : null;
+      if (el) { state.country = el.getAttribute('data-country'); syncControls(); renderResult(); scheduleSave(); return; }
+      el = e.target.closest ? e.target.closest('#kindToggle [data-kind]') : null;
+      if (el) { state.dateKind = el.getAttribute('data-kind'); syncControls(); renderResult(); scheduleSave(); return; }
+
+      var row = e.target.closest ? e.target.closest('#listBox .litem') : null;
+      if (row) {
+        var id = row.getAttribute('data-id');
+        if (e.target.closest('[data-del]')) { deleteItem(id); return; }
+        if (e.target.closest('[data-load]')) { loadItem(id); return; }
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      var tgt = e.target;
+      if (!tgt || !tgt.getAttribute) return;
+      if (tgt.id === 'fName') { state.name = tgt.value.slice(0, 80); scheduleSave(); return; }
+      if (tgt.id === 'fDate') {
+        state.date = (parseYMD(tgt.value) != null) ? tgt.value : '';
+        renderResult();
+        scheduleSave();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var tgt = e.target;
+      if (tgt && tgt.id === 'fDate') {
+        state.date = (parseYMD(tgt.value) != null) ? tgt.value : '';
+        renderResult();
+        scheduleSave();
+      }
+    });
+  }
+
+  function init() {
+    state = loadState();
+    renderAll();
+    bindEvents();
+    var link = $('#crossLink');
+    if (link) link.setAttribute('href', CONFIG.TRACKER_URL);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
